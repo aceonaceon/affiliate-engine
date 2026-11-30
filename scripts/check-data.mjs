@@ -33,7 +33,9 @@ function frontMatter(src) {
     const kv = line.match(/^(\w+):\s*(.*)$/);
     if (!kv) continue;
     const value = kv[2].replace(/^["']|["']$/g, '');
-    if (value === '') { listKey = kv[1]; meta[listKey] = []; } else { listKey = null; meta[kv[1]] = value; }
+    const inline = value.match(/^\[(.*)\]$/); // flow list, e.g. products: [a, b] or []
+    if (inline) { listKey = null; meta[kv[1]] = inline[1].split(',').map((s) => s.trim().replace(/^["']|["']$/g, '')).filter(Boolean); }
+    else if (value === '') { listKey = kv[1]; meta[listKey] = []; } else { listKey = null; meta[kv[1]] = value; }
   }
   return meta;
 }

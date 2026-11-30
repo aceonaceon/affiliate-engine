@@ -35,3 +35,18 @@ npm run dev
 3. GA4 為 `shop.aceonhuang.com` 建一個網頁資料串流，把評估 ID（G-…）填進 `data/site.json` 的 `ga4MeasurementId`。
    晨報會用 hostName 只取這個站的數據，GSC 也只取這個子網域的頁面。
 4. 在 GA4 確認「加強型評估」的外連點擊有開啟，晨報要靠它判斷哪些頁面沒人點連結。
+
+## 加商品（API 開通前的人工流程）
+
+雲端環境讀不到蝦皮與酷朋的商品頁（會被擋），所以 API 開通前，請在對話裡貼這幾項，由 AI 寫進 `data/products.json`：
+
+```
+平台：蝦皮 / 酷朋
+連結：https://s.shopee.tw/... 或 https://coupa.ng/...
+名稱：
+售價：
+分潤率：
+（選填）主圖網址、想放在哪篇文章
+```
+
+`platform` 欄位可以是 `shopee` 或 `coupang`，文章用商品 id 引用，不分平台。API 開通後，同樣的欄位改由 `scripts/` 自動更新。

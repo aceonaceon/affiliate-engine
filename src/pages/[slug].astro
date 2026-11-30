@@ -29,7 +29,8 @@ const ld = {
 };
 ---
 <Base title={post.data.title} description={post.data.description} type="article" ld={ld}>
-  <article class="narrow">
+  <article>
+   <header class="narrow">
     <Breadcrumbs items={[{ name: cat.name, href: `/category/${cat.slug}/` }, { name: post.data.title, href: `/${post.id}/` }]} />
     <a class="kicker" href={`/category/${cat.slug}/`} style={`color:${cat.color}`}>{cat.name}</a>
     <h1>{post.data.title}</h1>
@@ -43,7 +44,9 @@ const ld = {
       {post.data.tested ? '本文含實際使用測試' : '本文依產品規格、官方說明與公開評價整理，未做實測'}
       ・<a href="/how-we-choose/">我們怎麼選</a>
     </p>
-    <Cover category={cat} seed={post.id} size="hero" />
+   </header>
+    <div class="wrap hero"><Cover category={cat} seed={post.id} alt={post.data.title} size="hero" eager /></div>
+   <div class="narrow">
     <div class="summary">
       <strong>30 秒重點</strong>
       <p>{post.data.description}</p>
@@ -59,6 +62,7 @@ const ld = {
     {post.data.products.map((id) => <ProductCard id={id} />)}
     <p class="disclose">本文含聯盟行銷連結，透過連結購買我們可能獲得分潤，你的售價不變。<a href="/disclosure/">了解更多</a></p>
     <AuthorBox />
+   </div>
   </article>
   {more.length > 0 && (
     <section class="wrap more">
@@ -68,27 +72,29 @@ const ld = {
   )}
 </Base>
 <style>
-  .kicker { font-size:14px; font-weight:700; text-decoration:none; letter-spacing:.04em; }
+  .kicker { font-size:13px; font-weight:700; text-decoration:none; letter-spacing:.14em; }
+  .hero { margin-top:8px; margin-bottom:8px; }
   .meta { display:flex; flex-wrap:wrap; gap:4px 16px; color:var(--muted); font-size:14px; }
-  .method { display:flex; align-items:center; flex-wrap:wrap; gap:6px; font-size:14px; color:var(--muted); background:var(--card); border-radius:8px; padding:8px 12px; margin:12px 0 20px; }
-  .summary { border-left:4px solid var(--accent); background:var(--accent-soft); border-radius:0 12px 12px 0; padding:16px 20px; margin:24px 0; }
+  .method { display:flex; align-items:center; flex-wrap:wrap; gap:6px; font-size:14px; color:var(--muted); margin:10px 0 24px; }
+  .summary { border-left:4px solid var(--accent); background:var(--accent-soft); border-radius:0 4px 4px 0; padding:18px 22px; margin:28px 0; }
+  .summary strong { font-family:var(--serif); }
   .summary p { margin:6px 0 0; }
   .toc { border:1px solid var(--line); border-radius:12px; padding:12px 20px; margin:24px 0; }
   .toc summary { cursor:pointer; font-weight:700; }
   .toc ol { margin:8px 0 4px; padding-left:22px; } .toc li { margin:4px 0; }
   .toc a { color:var(--fg); text-decoration:none; } .toc a:hover { color:var(--accent); }
   .disclose { font-size:14px; color:var(--muted); margin-top:32px; }
-  .prose :global(h2) { font-size:24px; margin:44px 0 12px; padding-top:8px; scroll-margin-top:16px; }
+  .prose :global(h2) { font-size:26px; margin:44px 0 12px; padding-top:8px; scroll-margin-top:16px; }
   .prose :global(h3) { font-size:20px; margin:32px 0 8px; }
   .prose :global(p), .prose :global(li) { line-height:1.85; }
   .prose :global(strong) { background:linear-gradient(transparent 60%, var(--accent-soft) 60%); }
-  .prose :global(table) { display:block; overflow-x:auto; border-collapse:collapse; width:100%; font-size:15px; margin:20px 0; border:1px solid var(--line); border-radius:12px; }
+  .prose :global(table) { display:block; overflow-x:auto; border-collapse:collapse; width:100%; font-size:15px; margin:20px 0; border:1px solid var(--line); border-radius:4px; }
   .prose :global(th) { background:var(--card); text-align:left; white-space:nowrap; }
   .prose :global(th), .prose :global(td) { padding:10px 14px; border-bottom:1px solid var(--line); vertical-align:top; line-height:1.6; }
   .prose :global(tr:last-child td) { border-bottom:0; }
   .prose :global(blockquote) { margin:20px 0; padding:12px 18px; background:var(--warn-soft); border-left:4px solid var(--warn); border-radius:0 12px 12px 0; }
   .prose :global(blockquote p) { margin:0; }
-  .prose :global(img) { border-radius:12px; }
+  .prose :global(img) { border-radius:4px; display:block; margin:28px auto; }
   .more { margin-top:56px; }
-  .grid { display:grid; gap:28px; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); }
+  .grid { display:grid; gap:40px 32px; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); }
 </style>

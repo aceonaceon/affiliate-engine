@@ -1,33 +1,37 @@
 ---
-// Article and card artwork drawn from data (category + title), so every new post
-// gets an image with no generation step, no file to store, and nothing to download.
+// Uses the post's cover photo when one exists; otherwise draws a warm placeholder
+// from the category, so a new post never ships without an image.
+import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
+import { coverOf } from '../lib/covers';
 import type { Category } from '../lib/site';
-interface Props { category: Category; seed: string; size?: 'hero' | 'card' }
-const { category, seed, size = 'card' } = Astro.props;
+interface Props { category: Category; seed: string; alt?: string; size?: 'hero' | 'card' | 'lead'; eager?: boolean }
+const { category, seed, alt = '', size = 'card', eager = false } = Astro.props;
+const img = coverOf(seed);
+const widths = size === 'card' ? [400, 640] : [720, 1080, 1440];
+const sizes = size === 'card' ? '(max-width: 720px) 100vw, 340px' : '(max-width: 1080px) 100vw, 1080px';
 let h = 0; for (const ch of seed) h = (h * 31 + ch.codePointAt(0)!) >>> 0;
 const rnd = (n: number) => { h = (h * 1103515245 + 12345) >>> 0; return h % n; };
-const dots = Array.from({ length: 7 }, () => ({ x: 40 + rnd(720), y: 20 + rnd(220), r: 6 + rnd(26), o: (2 + rnd(5)) / 20 }));
-const id = `g${seed.length}${rnd(9999)}`;
+const arcs = Array.from({ length: 4 }, () => ({ x: rnd(600), y: rnd(400), r: 120 + rnd(220) }));
 ---
 <div class={`cover ${size}`} style={`--c:${category.color}`}>
-  <svg viewBox="0 0 800 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <defs>
-      <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color={category.color} stop-opacity=".16" />
-        <stop offset="1" stop-color={category.color} stop-opacity=".04" />
-      </linearGradient>
-    </defs>
-    <rect width="800" height="260" fill={`url(#${id})`} />
-    {dots.map((d) => <circle cx={d.x} cy={d.y} r={d.r} fill={category.color} fill-opacity={d.o} />)}
-  </svg>
-  <span class="badge"><Icon name={category.icon} size={size === 'hero' ? 56 : 36} stroke={1.5} /></span>
+  {img ? (
+    <Image src={img} alt={alt} widths={widths} sizes={sizes} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} />
+  ) : (
+    <>
+      <svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="600" height="400" fill={category.color} fill-opacity=".14" />
+        {arcs.map((a) => <circle cx={a.x} cy={a.y} r={a.r} fill="none" stroke={category.color} stroke-opacity=".18" stroke-width="1.5" />)}
+      </svg>
+      <span class="badge"><Icon name={category.icon} size={size === 'card' ? 34 : 52} stroke={1.4} /></span>
+    </>
+  )}
 </div>
 <style>
-  .cover { position:relative; overflow:hidden; border-radius:14px; background:var(--card); color:var(--c); }
-  .cover > svg { display:block; width:100%; height:100%; }
-  .hero { aspect-ratio: 800 / 260; }
-  .card { aspect-ratio: 16 / 9; }
+  .cover { position:relative; overflow:hidden; background:var(--card); color:var(--c); border-radius:4px; }
+  .cover > svg, .cover > img { display:block; width:100%; height:100%; object-fit:cover; }
+  .card { aspect-ratio:3 / 2; }
+  .hero, .lead { aspect-ratio:3 / 2; }
+  @media (min-width:900px) { .hero { aspect-ratio:2 / 1; } }
   .badge { position:absolute; inset:0; display:grid; place-items:center; }
-  .badge :global(svg) { box-sizing:content-box; background:var(--bg); border-radius:50%; padding:18px; box-shadow:0 6px 24px rgb(0 0 0 / .08); }
 </style>

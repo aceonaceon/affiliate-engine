@@ -1,7 +1,7 @@
 ---
 import Logo from './Logo.astro';
-import { activeCategories, site } from '../lib/site';
-const categories = await activeCategories();
+import { navHubs, site } from '../lib/site';
+const categories = (await navHubs()).slice(0, 8);
 ---
 <footer class="site-footer">
   <div class="wrap grid">
@@ -11,7 +11,7 @@ const categories = await activeCategories();
     </div>
     <div>
       <h2>分類</h2>
-      <ul>{categories.map((c) => <li><a href={`/category/${c.slug}/`}>{c.name}</a></li>)}</ul>
+      <ul>{categories.map((c) => <li><a href={`/category/${c.slug}/`}>{c.name}</a></li>)}<li><a href="/categories/">所有分類</a></li></ul>
     </div>
     <div>
       <h2>關於</h2>

@@ -7,7 +7,7 @@ import AuthorBox from '../components/AuthorBox.astro';
 import PostCard from '../components/PostCard.astro';
 import Icon from '../components/Icon.astro';
 import { render } from 'astro:content';
-import { getPosts, categoryOf, ymd, readMinutes, abs, site } from '../lib/site';
+import { getPosts, categoryOf, trailOf, ymd, readMinutes, abs, site } from '../lib/site';
 export async function getStaticPaths() {
   const posts = await getPosts();
   return posts.map((post) => ({ params: { slug: post.id }, props: { post, posts } }));
@@ -31,7 +31,7 @@ const ld = {
 <Base title={post.data.title} description={post.data.description} type="article" ld={ld}>
   <article>
    <header class="narrow">
-    <Breadcrumbs items={[{ name: cat.name, href: `/category/${cat.slug}/` }, { name: post.data.title, href: `/${post.id}/` }]} />
+    <Breadcrumbs items={[...trailOf(cat).map((c) => ({ name: c.name, href: `/category/${c.slug}/` })), { name: post.data.title, href: `/${post.id}/` }]} />
     <a class="kicker" href={`/category/${cat.slug}/`} style={`color:${cat.color}`}>{cat.name}</a>
     <h1>{post.data.title}</h1>
     <div class="meta">

@@ -20,6 +20,20 @@ for (const p of products) {
   if (!p.inStock) warnings.push(`product ${p.id}: out of stock`);
 }
 
+const categories = JSON.parse(fs.readFileSync('data/categories.json', 'utf8'));
+const catSlugs = new Set();
+for (const c of categories) {
+  for (const k of ['slug', 'name', 'blurb', 'icon', 'color', 'match']) if (c[k] === undefined) errors.push(`category ${c.slug ?? '?'}: missing ${k}`);
+  if (catSlugs.has(c.slug)) errors.push(`duplicate category slug ${c.slug}`);
+  catSlugs.add(c.slug);
+}
+for (const c of categories) {
+  if (!c.parent) continue;
+  const parent = categories.find((x) => x.slug === c.parent);
+  if (!parent) errors.push(`category ${c.slug}: unknown parent ${c.parent}`);
+  else if (parent.parent) errors.push(`category ${c.slug}: only two levels allowed (${c.parent} is itself a sub-category)`);
+}
+
 // Phrases that read as AI filler in zh-TW. The weekly review adds more as it finds them.
 const AI_TELLS = ['總而言之', '綜上所述', '在當今', '不容錯過', '讓我們一起', '無論你是', '值得一提的是', '總的來說', '在這篇文章中'];
 
@@ -52,6 +66,7 @@ for (const f of files) {
     if (keywords.has(meta.keyword)) errors.push(`${f}: keyword "${meta.keyword}" already targeted by ${keywords.get(meta.keyword)}`);
     keywords.set(meta.keyword, f);
   }
+  if (meta.category && !catSlugs.has(meta.category)) errors.push(`${f}: unknown category ${meta.category}`);
   for (const id of meta.products ?? []) if (!ids.has(id)) errors.push(`${f}: unknown product id ${id}`);
   const chars = body.replace(/\s/g, '').length;
   if (chars < 800) errors.push(`${f}: only ${chars} chars, too thin`);

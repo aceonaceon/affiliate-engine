@@ -2,28 +2,34 @@
 import Base from '../../layouts/Base.astro';
 import PostCard from '../../components/PostCard.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import Icon from '../../components/Icon.astro';
-import { getPosts, activeCategories, categoryOf } from '../../lib/site';
+import { getPosts, activeCategories, inCategory, childrenOf, trailOf } from '../../lib/site';
 export async function getStaticPaths() {
   const posts = await getPosts();
-  return (await activeCategories()).map((c) => ({ params: { cat: c.slug }, props: { c, posts: posts.filter((p) => categoryOf(p).slug === c.slug) } }));
+  const active = await activeCategories();
+  return active.map((c) => ({
+    params: { cat: c.slug },
+    props: { c, posts: posts.filter((p) => inCategory(p, c)), subs: childrenOf(c).filter((s) => active.includes(s)) },
+  }));
 }
-const { c, posts } = Astro.props;
+const { c, posts, subs } = Astro.props;
 ---
 <Base title={`${c.name}指南`} description={c.blurb}>
   <div class="wrap">
-    <Breadcrumbs items={[{ name: c.name, href: `/category/${c.slug}/` }]} />
+    <Breadcrumbs items={trailOf(c).map((x) => ({ name: x.name, href: `/category/${x.slug}/` }))} />
     <header class="head" style={`--c:${c.color}`}>
-      <span class="ic"><Icon name={c.icon} size={30} /></span>
-      <div><h1>{c.name}</h1><p>{c.blurb}</p></div>
+      <h1>{c.name}</h1>
+      <p>{c.blurb}</p>
+      {subs.length > 0 && <nav class="subs" aria-label="子分類">{subs.map((s) => <a href={`/category/${s.slug}/`}>{s.name}</a>)}</nav>}
     </header>
     <div class="grid">{posts.map((p) => <PostCard post={p} />)}</div>
   </div>
 </Base>
 <style>
-  .head { display:flex; gap:16px; align-items:center; margin:8px 0 32px; }
-  .head p { margin:0; color:var(--muted); }
-  .ic { flex:none; width:60px; height:60px; display:grid; place-items:center; border-radius:16px; color:var(--c); background:color-mix(in srgb, var(--c) 12%, transparent); }
-  .grid { display:grid; gap:40px 32px; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); }
-  .empty { color:var(--muted); }
+  .head { text-align:center; margin:16px 0 48px; }
+  .head h1 { color:var(--c); }
+  .head p { margin:0 auto; color:var(--muted); max-width:34em; }
+  .subs { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:20px; }
+  .subs a { color:var(--fg); text-decoration:none; font-size:15px; padding:4px 14px; border:1px solid var(--line); border-radius:999px; }
+  .subs a:hover { border-color:var(--c); color:var(--c); }
+  .grid { display:grid; gap:40px 32px; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); }
 </style>

@@ -1,9 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import PostCard from '../components/PostCard.astro';
-import { getPosts, activeCategories, categoryOf, site } from '../lib/site';
+import { getPosts, navHubs, inCategory, site } from '../lib/site';
 const posts = await getPosts();
-const categories = await activeCategories();
+const categories = (await navHubs()).slice(0, 6);
 const [lead, ...rest] = posts;
 const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: site.url, inLanguage: site.lang, description: site.description };
 ---
@@ -27,10 +27,11 @@ const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.na
         <a class="cat" href={`/category/${c.slug}/`} style={`--c:${c.color}`}>
           <strong>{c.name}</strong>
           <span>{c.blurb}</span>
-          <em>{posts.filter((p) => categoryOf(p).slug === c.slug).length} 篇 →</em>
+          <em>{posts.filter((p) => inCategory(p, c)).length} 篇 →</em>
         </a>
       ))}
     </div>
+    <p class="all"><a href="/categories/">看所有分類 →</a></p>
   </section>
   <section class="wrap">
     <div class="trust">
@@ -55,6 +56,7 @@ const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.na
   .cat span { color:var(--muted); font-size:15px; line-height:1.7; }
   .cat em { font-style:normal; font-size:14px; color:var(--c); margin-top:auto; }
   .cat:hover strong { text-decoration:underline; text-underline-offset:4px; }
+  .all { text-align:right; margin:16px 0 0; }
   .trust { text-align:center; padding:48px 24px; background:var(--card); border-radius:4px; }
   .trust h2 { margin:0 0 12px; font-size:24px; }
   .trust p { color:var(--muted); max-width:36em; margin:0 auto 16px; }

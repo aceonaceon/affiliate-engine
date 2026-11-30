@@ -1,8 +1,11 @@
 ---
 import Logo from './Logo.astro';
-import { activeCategories } from '../lib/site';
-const categories = await activeCategories();
+import { navHubs, site, getCategory, hubOf } from '../lib/site';
+const hubs = await navHubs();
+const shown = hubs.slice(0, site.navMax);
 const path = Astro.url.pathname;
+const current = getCategory(path.match(/^\/category\/([^/]+)\//)?.[1] ?? '');
+const currentHub = current && hubOf(current).slug;
 ---
 <header class="site-header">
   <div class="wrap bar">
@@ -10,19 +13,16 @@ const path = Astro.url.pathname;
     <a class="about" href="/about/">關於我們</a>
   </div>
   <nav class="wrap cats" aria-label="分類">
-    {categories.map((c) => (
-      <a href={`/category/${c.slug}/`} aria-current={path.startsWith(`/category/${c.slug}/`) ? 'page' : undefined}>{c.name}</a>
-    ))}
-    <a href="/how-we-choose/" aria-current={path === '/how-we-choose/' ? 'page' : undefined}>選品方法</a>
+    {shown.map((c) => <a href={`/category/${c.slug}/`} aria-current={currentHub === c.slug ? 'page' : undefined}>{c.name}</a>)}
+    <a href="/categories/" aria-current={path === '/categories/' ? 'page' : undefined}>{hubs.length > shown.length ? '更多分類' : '所有分類'}</a>
   </nav>
 </header>
 <style>
   .site-header { border-bottom:1px solid var(--line); background:var(--bg); }
   .bar { display:flex; align-items:center; justify-content:space-between; padding-top:14px; padding-bottom:10px; }
   .about { color:var(--muted); text-decoration:none; font-size:15px; }
-  .cats { display:flex; gap:6px; overflow-x:auto; padding-bottom:10px; scrollbar-width:none; }
+  .cats { display:flex; gap:24px; overflow-x:auto; padding-bottom:10px; scrollbar-width:none; }
   .cats::-webkit-scrollbar { display:none; }
-  .cats { gap:24px; }
   .cats a { flex:none; color:var(--fg); text-decoration:none; font-size:15px; padding:4px 0; border-bottom:2px solid transparent; letter-spacing:.06em; }
   .cats a:hover, .cats a[aria-current] { color:var(--accent); border-color:var(--accent); }
 </style>

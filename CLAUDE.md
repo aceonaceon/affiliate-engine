@@ -21,6 +21,12 @@
 2. **再寫新文**：從 `data/backlog.json` 依 priority 取題，每週新文不超過 `data/site.json` 的 `maxNewPostsPerWeek`。
 3. 一個關鍵字只對應一篇文章（`npm run check:data` 會擋重複）。
 
+## 分類與封面
+
+- 分類只存在 `data/categories.json`，最多兩層（有 `parent` 的是子分類）。新增分類加一行即可，導覽列、分類頁、麵包屑會自動產生；沒有文章的分類不會顯示。
+- 文章分類依 `match` 關鍵字自動判斷，必要時在前言寫 `category: <slug>` 覆寫。
+- 封面圖放在 `src/assets/covers/<文章 id>.webp`（或 jpg、png），沒有就顯示備用圖。生圖提示詞的共同風格在 `data/site.json` 的 `coverStyle`。
+
 ## 寫作規則
 
 - 繁體中文、台灣用語。開頭第一段就回答搜尋者的問題。

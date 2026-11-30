@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import PostCard from '../components/PostCard.astro';
+import { getPosts } from '../lib/site';
+const posts = (await getPosts()).slice(0, 3);
+---
+<Base title="找不到這個頁面" noindex>
+  <div class="wrap">
+    <h1 style="margin-top:40px">找不到這個頁面</h1>
+    <p>文章可能已經改名或合併。回到<a href="/">首頁</a>，或看看最新的指南：</p>
+    <div style="display:grid;gap:28px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin-top:24px">{posts.map((p) => <PostCard post={p} />)}</div>
+  </div>
+</Base>

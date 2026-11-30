@@ -1,0 +1,35 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { getPosts, activeCategories, inCategory, childrenOf, trailOf } from '../../lib/site';
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const active = await activeCategories();
+  return active.map((c) => ({
+    params: { cat: c.slug },
+    props: { c, posts: posts.filter((p) => inCategory(p, c)), subs: childrenOf(c).filter((s) => active.includes(s)) },
+  }));
+}
+const { c, posts, subs } = Astro.props;
+---
+<Base title={`${c.name}指南`} description={c.blurb}>
+  <div class="wrap">
+    <Breadcrumbs items={trailOf(c).map((x) => ({ name: x.name, href: `/category/${x.slug}/` }))} />
+    <header class="head" style={`--c:${c.color}`}>
+      <h1>{c.name}</h1>
+      <p>{c.blurb}</p>
+      {subs.length > 0 && <nav class="subs" aria-label="子分類">{subs.map((s) => <a href={`/category/${s.slug}/`}>{s.name}</a>)}</nav>}
+    </header>
+    <div class="grid">{posts.map((p) => <PostCard post={p} />)}</div>
+  </div>
+</Base>
+<style>
+  .head { text-align:center; margin:16px 0 48px; }
+  .head h1 { color:var(--c); }
+  .head p { margin:0 auto; color:var(--muted); max-width:34em; }
+  .subs { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:20px; }
+  .subs a { color:var(--fg); text-decoration:none; font-size:15px; padding:4px 14px; border:1px solid var(--line); border-radius:999px; }
+  .subs a:hover { border-color:var(--c); color:var(--c); }
+  .grid { display:grid; gap:40px 32px; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); }
+</style>

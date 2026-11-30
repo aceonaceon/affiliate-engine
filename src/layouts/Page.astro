@@ -1,0 +1,17 @@
+---
+import Base from './Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+const { title, description } = Astro.props;
+---
+<Base title={title} description={description}>
+  <div class="narrow page">
+    <Breadcrumbs items={[{ name: title, href: Astro.url.pathname }]} />
+    <h1>{title}</h1>
+    <slot />
+  </div>
+</Base>
+<style>
+  .page :global(h2) { font-size:22px; margin:36px 0 8px; }
+  .page :global(li) { margin:6px 0; }
+  .page :global(.note) { color:var(--muted); font-size:14px; }
+</style>

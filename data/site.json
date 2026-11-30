@@ -1,9 +1,21 @@
 {
-  "name": "租屋好整理",
+  "name": "買前查",
   "url": "https://shop.aceonhuang.com",
   "ga4MeasurementId": "G-YXH7Q0T9LS",
   "lang": "zh-Hant-TW",
-  "description": "租屋族的清潔與收納實用指南：免鑽孔、小坪數、好退租。",
+  "description": "買東西前先查一下：規格比較、適用情境與不適用的情況，一次講清楚。",
   "minCommissionRate": 0.03,
-  "maxNewPostsPerWeek": 3
+  "maxNewPostsPerWeek": 3,
+  "tagline": "買東西前，先來查一下",
+  "author": {
+    "name": "買前查編輯部",
+    "role": "內容整理與查證",
+    "bio": "買前查整理你在下單前最想知道的事：規格怎麼比、哪種情況適合、哪些人不該買。文章依產品規格、官方說明與公開評價整理，有實測才會寫實測。",
+    "photo": ""
+  },
+  "foundedAt": "2026-11",
+  "contactEmail": "",
+  "coverStyle": "Editorial lifestyle photograph for a Taiwanese home-care magazine. Small, bright rented apartment in Taiwan, soft natural window light, warm neutral palette (cream, oat, terracotta, sage), calm and tidy, shallow depth of field, shot on 35mm. No people's faces, no text, no logos, no brand names, no packaging labels. Landscape 3:2.",
+  "navMax": 5,
+  "navMinPosts": 3
 }

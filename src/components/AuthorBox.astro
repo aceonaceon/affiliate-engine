@@ -1,0 +1,20 @@
+---
+import { site } from '../lib/site';
+const a = site.author;
+---
+<aside class="author">
+  {a.photo ? <img src={a.photo} alt={a.name} width="56" height="56" loading="lazy" /> : <span class="avatar" aria-hidden="true">{a.name.slice(0, 1)}</span>}
+  <div>
+    <strong>{a.name}</strong><span class="role">{a.role}</span>
+    <p>{a.bio}</p>
+    <a href="/how-we-choose/">我們怎麼選、多久更新一次 →</a>
+  </div>
+</aside>
+<style>
+  .author { display:flex; gap:16px; padding:20px; border:1px solid var(--line); border-radius:4px; margin:40px 0 0; }
+  img, .avatar { flex:none; width:56px; height:56px; border-radius:50%; object-fit:cover; }
+  .avatar { display:grid; place-items:center; background:var(--accent); color:#fff; font-weight:800; font-size:22px; }
+  .role { color:var(--muted); font-size:14px; margin-left:8px; }
+  p { margin:6px 0; font-size:15px; color:var(--muted); line-height:1.7; }
+  a { font-size:15px; }
+</style>

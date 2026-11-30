@@ -8,6 +8,8 @@ const posts = defineCollection({
     description: z.string(),
     keyword: z.string(),
     topic: z.string(),
+    category: z.string().optional(),
+    tested: z.boolean().default(false),
     products: z.array(z.string()).default([]),
     publishedAt: z.coerce.date(),
     updatedAt: z.coerce.date().optional(),

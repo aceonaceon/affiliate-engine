@@ -1,0 +1,21 @@
+---
+import Page from '../layouts/Page.astro';
+import { getPosts, allHubs, childrenOf, activeCategories, inCategory } from '../lib/site';
+const posts = await getPosts();
+const active = await activeCategories();
+const hubs = (await allHubs()).map(({ c }) => c);
+const count = (c) => posts.filter((p) => inCategory(p, c)).length;
+---
+<Page title="所有分類" description="依主題瀏覽所有指南。">
+  {hubs.map((h) => (
+    <section style={`--c:${h.color}`}>
+      <h2><a href={`/category/${h.slug}/`}>{h.name}</a> <small>{count(h)} 篇</small></h2>
+      <p class="note">{h.blurb}</p>
+      <ul>{childrenOf(h).filter((s) => active.includes(s)).map((s) => <li><a href={`/category/${s.slug}/`}>{s.name}</a>（{count(s)}）</li>)}</ul>
+    </section>
+  ))}
+</Page>
+<style>
+  h2 a { color:var(--c); text-decoration:none; } small { font-size:14px; color:var(--muted); font-family:system-ui, sans-serif; }
+  ul { display:flex; flex-wrap:wrap; gap:4px 20px; list-style:none; padding:0; }
+</style>

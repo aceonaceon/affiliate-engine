@@ -1,12 +1,64 @@
 ---
 import Base from '../layouts/Base.astro';
-import { getCollection } from 'astro:content';
-import site from '../../data/site.json';
-const posts = (await getCollection('posts', (p) => !p.data.draft))
-  .sort((a, b) => +b.data.publishedAt - +a.data.publishedAt);
+import PostCard from '../components/PostCard.astro';
+import { getPosts, allHubs, inCategory, site } from '../lib/site';
+const posts = await getPosts();
+const categories = (await allHubs()).slice(0, 6).map(({ c }) => c);
+const [lead, ...rest] = posts;
+const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: site.url, inLanguage: site.lang, description: site.description };
 ---
-<Base>
-  <h1>{site.name}</h1>
-  <p>{site.description}</p>
-  <ul>{posts.map((p) => <li><a href={`/${p.id}/`}>{p.data.title}</a></li>)}</ul>
+<Base ld={ld}>
+  <section class="wrap intro">
+    <p class="eyebrow">{site.tagline}</p>
+    <h1>下單之前，先把該比的比完。</h1>
+    <p class="lede">每篇先回答你的問題，再用比較表說清楚怎麼選、適合誰、哪些情況不該買。依規格與公開評價整理，有實測才寫實測。</p>
+  </section>
+  {lead && <section class="wrap"><PostCard post={lead} lead /></section>}
+  {rest.length > 0 && (
+    <section class="wrap">
+      <h2 class="rule"><span>最新指南</span></h2>
+      <div class="grid">{rest.slice(0, 6).map((p) => <PostCard post={p} />)}</div>
+    </section>
+  )}
+  <section class="wrap">
+    <h2 class="rule"><span>依問題找</span></h2>
+    <div class="cats">
+      {categories.map((c) => (
+        <a class="cat" href={`/category/${c.slug}/`} style={`--c:${c.color}`}>
+          <strong>{c.name}</strong>
+          <span>{c.blurb}</span>
+          <em>{posts.filter((p) => inCategory(p, c)).length} 篇 →</em>
+        </a>
+      ))}
+    </div>
+    <p class="all"><a href="/categories/">看所有分類 →</a></p>
+  </section>
+  <section class="wrap">
+    <div class="trust">
+      <h2>這裡的推薦怎麼來的？</h2>
+      <p>本站靠聯盟行銷分潤維持，但分潤高低不決定排名。我們先看規格、適用情境和真實評價，再看價格；買了會後悔的情況會直接寫出來。</p>
+      <a href="/how-we-choose/">閱讀我們的選品方法 →</a>
+    </div>
+  </section>
 </Base>
+<style>
+  .intro { text-align:center; padding-top:48px; padding-bottom:40px; }
+  .eyebrow { color:var(--accent); font-weight:700; letter-spacing:.2em; font-size:14px; margin:0 0 8px; }
+  .intro h1 { font-size:clamp(26px, 4.6vw, 40px); margin:0 auto 16px; max-width:20em; }
+  .lede { color:var(--muted); max-width:34em; margin:0 auto; }
+  section { margin-bottom:56px; }
+  .rule { display:flex; align-items:center; gap:16px; font-size:22px; margin:0 0 28px; }
+  .rule::before, .rule::after { content:''; flex:1; border-top:1px solid var(--line); }
+  .grid { display:grid; gap:40px 32px; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); }
+  .cats { display:grid; gap:0; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); border-top:1px solid var(--line); }
+  .cat { display:flex; flex-direction:column; gap:6px; padding:24px 20px 24px 0; border-bottom:1px solid var(--line); color:var(--fg); text-decoration:none; }
+  .cat strong { font-family:var(--serif); font-size:20px; color:var(--c); }
+  .cat span { color:var(--muted); font-size:15px; line-height:1.7; }
+  .cat em { font-style:normal; font-size:14px; color:var(--c); margin-top:auto; }
+  .cat:hover strong { text-decoration:underline; text-underline-offset:4px; }
+  .all { text-align:right; margin:16px 0 0; }
+  .trust { text-align:center; padding:48px 24px; background:var(--card); border-radius:4px; }
+  .trust h2 { margin:0 0 12px; font-size:24px; }
+  .trust p { color:var(--muted); max-width:36em; margin:0 auto 16px; }
+  .trust a { font-weight:700; }
+</style>

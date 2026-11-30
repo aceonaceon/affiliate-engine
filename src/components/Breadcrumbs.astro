@@ -1,0 +1,15 @@
+---
+import { abs } from '../lib/site';
+const { items } = Astro.props as { items: { name: string; href: string }[] };
+const all = [{ name: '首頁', href: '/' }, ...items];
+const ld = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: all.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.name, item: abs(it.href) })) };
+---
+<nav class="crumbs" aria-label="導覽路徑">
+  {all.map((it, i) => <>{i > 0 && <span aria-hidden="true">›</span>}{i < all.length - 1 ? <a href={it.href}>{it.name}</a> : <span aria-current="page">{it.name}</span>}</>)}
+</nav>
+<script type="application/ld+json" set:html={JSON.stringify(ld)} />
+<style>
+  .crumbs { display:flex; flex-wrap:wrap; gap:6px; font-size:14px; color:var(--muted); margin:20px 0 8px; }
+  .crumbs a { color:var(--muted); text-decoration:none; } .crumbs a:hover { color:var(--accent); }
+  [aria-current] { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:24ch; }
+</style>

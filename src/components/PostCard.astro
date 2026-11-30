@@ -1,0 +1,29 @@
+---
+import Cover from './Cover.astro';
+import { categoryOf, ymd, type Post } from '../lib/site';
+const { post, lead = false } = Astro.props as { post: Post; lead?: boolean };
+const cat = categoryOf(post);
+const d = post.data.updatedAt ?? post.data.publishedAt;
+---
+<a class:list={['post-card', { lead }]} href={`/${post.id}/`}>
+  <Cover category={cat} seed={post.id} alt={post.data.title} size={lead ? 'lead' : 'card'} eager={lead} />
+  <div class="body">
+    <span class="kicker" style={`color:${cat.color}`}>{cat.name}</span>
+    <h3>{post.data.title}</h3>
+    <p>{post.data.description}</p>
+    <time datetime={ymd(d)}>{ymd(d)}</time>
+  </div>
+</a>
+<style>
+  .post-card { display:flex; flex-direction:column; gap:14px; color:var(--fg); text-decoration:none; }
+  .post-card:hover h3 { color:var(--accent); }
+  .kicker { font-size:13px; font-weight:700; letter-spacing:.12em; }
+  h3 { font-size:20px; line-height:1.5; margin:4px 0 8px; transition:color .15s; }
+  p { color:var(--muted); font-size:15px; line-height:1.7; margin:0 0 8px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  time { color:var(--muted); font-size:13px; letter-spacing:.04em; }
+  @media (min-width:900px) {
+    .lead { display:grid; grid-template-columns:3fr 2fr; gap:40px; align-items:center; }
+    .lead h3 { font-size:32px; line-height:1.4; }
+    .lead p { font-size:17px; -webkit-line-clamp:4; }
+  }
+</style>

@@ -1,17 +1,17 @@
 ---
 import Base from '../layouts/Base.astro';
 import PostCard from '../components/PostCard.astro';
-import { getPosts, navHubs, inCategory, site } from '../lib/site';
+import { getPosts, allHubs, inCategory, site } from '../lib/site';
 const posts = await getPosts();
-const categories = (await navHubs()).slice(0, 6);
+const categories = (await allHubs()).slice(0, 6).map(({ c }) => c);
 const [lead, ...rest] = posts;
 const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: site.url, inLanguage: site.lang, description: site.description };
 ---
 <Base ld={ld}>
   <section class="wrap intro">
     <p class="eyebrow">{site.tagline}</p>
-    <h1>不能鑽牆、空間小、退租要還原。<br />租屋的家，也可以住得清爽。</h1>
-    <p class="lede">每篇先回答你的問題，再用比較表說清楚怎麼選、哪些情況不適用。依規格與公開評價整理，有實測才寫實測。</p>
+    <h1>下單之前，先把該比的比完。</h1>
+    <p class="lede">每篇先回答你的問題，再用比較表說清楚怎麼選、適合誰、哪些情況不該買。依規格與公開評價整理，有實測才寫實測。</p>
   </section>
   {lead && <section class="wrap"><PostCard post={lead} lead /></section>}
   {rest.length > 0 && (

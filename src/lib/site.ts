@@ -47,15 +47,20 @@ export async function activeCategories() {
   return cats.filter((c) => posts.some((p) => inCategory(p, c)));
 }
 
-// Hubs for the main nav: the busiest first, capped at site.navMax. The rest stay reachable
-// from /categories/, so the nav never grows past what fits on a phone.
-export async function navHubs() {
+// Hubs ranked busiest first. All active hubs are listed on /categories/.
+export async function allHubs() {
   const posts = await getPosts();
   return (await activeCategories())
     .filter((c) => !c.parent)
     .map((c) => ({ c, n: posts.filter((p) => inCategory(p, c)).length }))
-    .sort((a, b) => b.n - a.n)
-    .map(({ c }) => c);
+    .sort((a, b) => b.n - a.n);
+}
+
+// Hubs for the main nav: only hubs with at least site.navMinPosts posts (a new category
+// earns its place instead of showing up as a thin shell), capped at site.navMax so the
+// nav always fits on a phone. Everything else stays reachable from /categories/.
+export async function navHubs() {
+  return (await allHubs()).filter(({ n }) => n >= site.navMinPosts).slice(0, site.navMax).map(({ c }) => c);
 }
 
 export const ymd = (d: Date) => d.toISOString().slice(0, 10);

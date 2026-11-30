@@ -1,7 +1,7 @@
 ---
 import Logo from './Logo.astro';
-import { navHubs, site } from '../lib/site';
-const categories = (await navHubs()).slice(0, 8);
+import { allHubs, site } from '../lib/site';
+const categories = (await allHubs()).slice(0, 8).map(({ c }) => c);
 ---
 <footer class="site-footer">
   <div class="wrap grid">

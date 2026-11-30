@@ -1,8 +1,8 @@
 ---
 import Logo from './Logo.astro';
-import { navHubs, site, getCategory, hubOf } from '../lib/site';
-const hubs = await navHubs();
-const shown = hubs.slice(0, site.navMax);
+import { navHubs, allHubs, getCategory, hubOf } from '../lib/site';
+const shown = await navHubs();
+const total = (await allHubs()).length;
 const path = Astro.url.pathname;
 const current = getCategory(path.match(/^\/category\/([^/]+)\//)?.[1] ?? '');
 const currentHub = current && hubOf(current).slug;
@@ -14,7 +14,7 @@ const currentHub = current && hubOf(current).slug;
   </div>
   <nav class="wrap cats" aria-label="分類">
     {shown.map((c) => <a href={`/category/${c.slug}/`} aria-current={currentHub === c.slug ? 'page' : undefined}>{c.name}</a>)}
-    <a href="/categories/" aria-current={path === '/categories/' ? 'page' : undefined}>{hubs.length > shown.length ? '更多分類' : '所有分類'}</a>
+    <a href="/categories/" aria-current={path === '/categories/' ? 'page' : undefined}>{total > shown.length ? '更多分類' : '所有分類'}</a>
   </nav>
 </header>
 <style>

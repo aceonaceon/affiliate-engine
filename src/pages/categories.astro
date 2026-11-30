@@ -1,9 +1,9 @@
 ---
 import Page from '../layouts/Page.astro';
-import { getPosts, navHubs, childrenOf, activeCategories, inCategory } from '../lib/site';
+import { getPosts, allHubs, childrenOf, activeCategories, inCategory } from '../lib/site';
 const posts = await getPosts();
 const active = await activeCategories();
-const hubs = await navHubs();
+const hubs = (await allHubs()).map(({ c }) => c);
 const count = (c) => posts.filter((p) => inCategory(p, c)).length;
 ---
 <Page title="所有分類" description="依主題瀏覽所有指南。">

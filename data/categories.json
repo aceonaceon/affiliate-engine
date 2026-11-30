@@ -1,13 +1,13 @@
 [
   {
-    "slug": "cleaning",
-    "name": "居家清潔",
-    "blurb": "浴室、廚房、家電到退租大掃除，租屋族自己動手的清潔指南。",
-    "icon": "drop",
-    "color": "#4f7a86",
+    "slug": "home",
+    "name": "居家生活",
+    "blurb": "清潔、收納、居家用品，小空間和租屋也適用的實用指南。",
+    "icon": "home",
+    "color": "#a2482a",
     "match": [
-      "清潔",
-      "清洗"
+      "居家",
+      "家用"
     ]
   },
   {
@@ -24,7 +24,7 @@
       "馬桶",
       "發霉"
     ],
-    "parent": "cleaning"
+    "parent": "home"
   },
   {
     "slug": "appliance",
@@ -38,21 +38,7 @@
       "抽油煙機",
       "冰箱"
     ],
-    "parent": "cleaning"
-  },
-  {
-    "slug": "move-out",
-    "name": "退租與大掃除",
-    "blurb": "退租前、過年前的清單與檢查表，一次做完不漏項。",
-    "icon": "home",
-    "color": "#8a5a7a",
-    "match": [
-      "大掃除",
-      "退租",
-      "押金",
-      "除濕"
-    ],
-    "parent": "cleaning"
+    "parent": "home"
   },
   {
     "slug": "storage",
@@ -67,6 +53,21 @@
       "掛架",
       "層架",
       "衣架"
-    ]
+    ],
+    "parent": "home"
+  },
+  {
+    "slug": "move-out",
+    "name": "退租與大掃除",
+    "blurb": "退租前、過年前的清單與檢查表，一次做完不漏項。",
+    "icon": "refresh",
+    "color": "#8a5a7a",
+    "match": [
+      "大掃除",
+      "退租",
+      "押金",
+      "除濕"
+    ],
+    "parent": "home"
   }
 ]

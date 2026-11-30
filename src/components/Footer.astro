@@ -1,0 +1,36 @@
+---
+import Logo from './Logo.astro';
+import { activeCategories, site } from '../lib/site';
+const categories = await activeCategories();
+---
+<footer class="site-footer">
+  <div class="wrap grid">
+    <div>
+      <Logo />
+      <p>{site.description}</p>
+    </div>
+    <div>
+      <h2>分類</h2>
+      <ul>{categories.map((c) => <li><a href={`/category/${c.slug}/`}>{c.name}</a></li>)}</ul>
+    </div>
+    <div>
+      <h2>關於</h2>
+      <ul>
+        <li><a href="/about/">關於我們</a></li>
+        <li><a href="/how-we-choose/">選品與更新方法</a></li>
+        <li><a href="/disclosure/">聯盟行銷揭露</a></li>
+        <li><a href="/privacy/">隱私權政策</a></li>
+      </ul>
+    </div>
+  </div>
+  <p class="wrap fine">本站含聯盟行銷連結，透過連結購買我們可能獲得分潤，不影響你的售價，也不影響我們的推薦。© {new Date().getFullYear()} {site.name}</p>
+</footer>
+<style>
+  .site-footer { margin-top:64px; border-top:1px solid var(--line); background:var(--card); color:var(--muted); font-size:15px; }
+  .grid { display:grid; gap:24px; grid-template-columns:2fr 1fr 1fr; padding-top:32px; }
+  @media (max-width:720px) { .grid { grid-template-columns:1fr 1fr; } .grid > div:first-child { grid-column:1 / -1; } }
+  h2 { font-size:14px; color:var(--fg); margin:0 0 8px; }
+  ul { list-style:none; margin:0; padding:0; } li { margin:4px 0; }
+  a { color:var(--muted); text-decoration:none; } a:hover { color:var(--accent); }
+  .fine { font-size:13px; padding-top:16px; padding-bottom:32px; }
+</style>

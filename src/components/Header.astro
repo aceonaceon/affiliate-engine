@@ -1,0 +1,27 @@
+---
+import Logo from './Logo.astro';
+import { activeCategories } from '../lib/site';
+const categories = await activeCategories();
+const path = Astro.url.pathname;
+---
+<header class="site-header">
+  <div class="wrap bar">
+    <Logo />
+    <a class="about" href="/about/">關於我們</a>
+  </div>
+  <nav class="wrap cats" aria-label="分類">
+    {categories.map((c) => (
+      <a href={`/category/${c.slug}/`} aria-current={path.startsWith(`/category/${c.slug}/`) ? 'page' : undefined}>{c.name}</a>
+    ))}
+    <a href="/how-we-choose/" aria-current={path === '/how-we-choose/' ? 'page' : undefined}>選品方法</a>
+  </nav>
+</header>
+<style>
+  .site-header { border-bottom:1px solid var(--line); background:var(--bg); }
+  .bar { display:flex; align-items:center; justify-content:space-between; padding-top:14px; padding-bottom:10px; }
+  .about { color:var(--muted); text-decoration:none; font-size:15px; }
+  .cats { display:flex; gap:6px; overflow-x:auto; padding-bottom:10px; scrollbar-width:none; }
+  .cats::-webkit-scrollbar { display:none; }
+  .cats a { flex:none; color:var(--fg); text-decoration:none; font-size:15px; padding:6px 12px; border-radius:999px; background:var(--card); }
+  .cats a:hover, .cats a[aria-current] { background:var(--accent); color:#fff; }
+</style>

@@ -1,0 +1,14 @@
+---
+import { site } from '../lib/site';
+---
+<a href="/" class="logo" aria-label={`${site.name} 首頁`}>
+  <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+    <rect width="32" height="32" rx="8" fill="var(--accent)" />
+    <path d="M7 15.5 16 8l9 7.5V25H7v-9.5Z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" />
+    <path d="m11.5 18.5 3 3 6-6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+  <span>{site.name}</span>
+</a>
+<style>
+  .logo { display:inline-flex; align-items:center; gap:10px; color:var(--fg); text-decoration:none; font-weight:800; font-size:19px; letter-spacing:.02em; }
+</style>

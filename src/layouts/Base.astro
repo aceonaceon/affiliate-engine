@@ -1,7 +1,12 @@
 ---
-import site from '../../data/site.json';
-const { title, description } = Astro.props;
-const fullTitle = title ? `${title}｜${site.name}` : site.name;
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site, abs } from '../lib/site';
+interface Props { title?: string; description?: string; type?: 'website' | 'article'; ld?: object; noindex?: boolean }
+const { title, description = site.description, type = 'website', ld, noindex = false } = Astro.props;
+const fullTitle = title ? `${title}｜${site.name}` : `${site.name}｜${site.tagline}`;
+const canonical = abs(Astro.url.pathname);
+const orgLd = { '@context': 'https://schema.org', '@type': 'Organization', name: site.name, url: site.url, logo: abs('/favicon.svg') };
 ---
 <!doctype html>
 <html lang={site.lang}>
@@ -9,8 +14,18 @@ const fullTitle = title ? `${title}｜${site.name}` : site.name;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
-    <meta name="description" content={description ?? site.description} />
-    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#0f766e" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title ?? site.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="zh_TW" />
+    <script type="application/ld+json" set:html={JSON.stringify(ld ?? orgLd)} />
     {site.ga4MeasurementId && (
       <>
         <script async src={`https://www.googletagmanager.com/gtag/js?id=${site.ga4MeasurementId}`}></script>
@@ -23,21 +38,28 @@ const fullTitle = title ? `${title}｜${site.name}` : site.name;
       </>
     )}
     <style is:global>
-      :root { --fg:#1f2328; --muted:#59636e; --bg:#fff; --card:#f6f8fa; --accent:#ee4d2d; }
-      @media (prefers-color-scheme: dark) { :root { --fg:#e6edf3; --muted:#9198a1; --bg:#0d1117; --card:#161b22; } }
-      body { margin:0; background:var(--bg); color:var(--fg); font:17px/1.75 system-ui, "PingFang TC", "Noto Sans TC", sans-serif; }
-      main, header, footer { max-width: 720px; margin: 0 auto; padding: 0 16px; }
-      header { padding-top: 16px; } header a { color: inherit; text-decoration: none; font-weight: 700; }
-      a { color: var(--accent); }
-      footer { color: var(--muted); font-size: 14px; padding: 32px 16px; }
-      img { max-width: 100%; height: auto; }
+      :root {
+        --fg:#1d2733; --muted:#5b6673; --bg:#fff; --card:#f5f7f6; --line:#e3e8e6;
+        --accent:#0f766e; --accent-soft:#e6f4f1; --buy:#ee4d2d; --warn:#b45309; --warn-soft:#fdf4e7;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root { --fg:#e7ecef; --muted:#9aa5ae; --bg:#0f1417; --card:#171e22; --line:#26313a; --accent:#2dd4bf; --accent-soft:#11302d; --warn-soft:#2c2214; }
+      }
+      *, *::before, *::after { box-sizing:border-box; }
+      html { -webkit-text-size-adjust:100%; }
+      body { margin:0; background:var(--bg); color:var(--fg); font:17px/1.8 system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+      .wrap { max-width:1080px; margin:0 auto; padding-left:16px; padding-right:16px; }
+      .narrow { max-width:720px; margin:0 auto; padding-left:16px; padding-right:16px; }
+      a { color:var(--accent); text-underline-offset:3px; }
+      img { max-width:100%; height:auto; }
+      h1, h2, h3 { line-height:1.35; letter-spacing:.01em; }
+      h1 { font-size:clamp(26px, 5vw, 36px); margin:8px 0 12px; }
+      :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
     </style>
   </head>
   <body>
-    <header><a href="/">{site.name}</a></header>
+    <Header />
     <main><slot /></main>
-    <footer>
-      本站含聯盟行銷連結，透過連結購買我們可能獲得分潤，不影響你的售價。<a href="/disclosure/">揭露聲明</a>
-    </footer>
+    <Footer />
   </body>
 </html>

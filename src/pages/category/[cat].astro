@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Icon from '../../components/Icon.astro';
+import { getPosts, activeCategories, categoryOf } from '../../lib/site';
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return (await activeCategories()).map((c) => ({ params: { cat: c.slug }, props: { c, posts: posts.filter((p) => categoryOf(p).slug === c.slug) } }));
+}
+const { c, posts } = Astro.props;
+---
+<Base title={`${c.name}指南`} description={c.blurb}>
+  <div class="wrap">
+    <Breadcrumbs items={[{ name: c.name, href: `/category/${c.slug}/` }]} />
+    <header class="head" style={`--c:${c.color}`}>
+      <span class="ic"><Icon name={c.icon} size={30} /></span>
+      <div><h1>{c.name}</h1><p>{c.blurb}</p></div>
+    </header>
+    <div class="grid">{posts.map((p) => <PostCard post={p} />)}</div>
+  </div>
+</Base>
+<style>
+  .head { display:flex; gap:16px; align-items:center; margin:8px 0 32px; }
+  .head p { margin:0; color:var(--muted); }
+  .ic { flex:none; width:60px; height:60px; display:grid; place-items:center; border-radius:16px; color:var(--c); background:color-mix(in srgb, var(--c) 12%, transparent); }
+  .grid { display:grid; gap:28px; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); }
+  .empty { color:var(--muted); }
+</style>

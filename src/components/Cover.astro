@@ -1,0 +1,33 @@
+---
+// Article and card artwork drawn from data (category + title), so every new post
+// gets an image with no generation step, no file to store, and nothing to download.
+import Icon from './Icon.astro';
+import type { Category } from '../lib/site';
+interface Props { category: Category; seed: string; size?: 'hero' | 'card' }
+const { category, seed, size = 'card' } = Astro.props;
+let h = 0; for (const ch of seed) h = (h * 31 + ch.codePointAt(0)!) >>> 0;
+const rnd = (n: number) => { h = (h * 1103515245 + 12345) >>> 0; return h % n; };
+const dots = Array.from({ length: 7 }, () => ({ x: 40 + rnd(720), y: 20 + rnd(220), r: 6 + rnd(26), o: (2 + rnd(5)) / 20 }));
+const id = `g${seed.length}${rnd(9999)}`;
+---
+<div class={`cover ${size}`} style={`--c:${category.color}`}>
+  <svg viewBox="0 0 800 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color={category.color} stop-opacity=".16" />
+        <stop offset="1" stop-color={category.color} stop-opacity=".04" />
+      </linearGradient>
+    </defs>
+    <rect width="800" height="260" fill={`url(#${id})`} />
+    {dots.map((d) => <circle cx={d.x} cy={d.y} r={d.r} fill={category.color} fill-opacity={d.o} />)}
+  </svg>
+  <span class="badge"><Icon name={category.icon} size={size === 'hero' ? 56 : 36} stroke={1.5} /></span>
+</div>
+<style>
+  .cover { position:relative; overflow:hidden; border-radius:14px; background:var(--card); color:var(--c); }
+  .cover > svg { display:block; width:100%; height:100%; }
+  .hero { aspect-ratio: 800 / 260; }
+  .card { aspect-ratio: 16 / 9; }
+  .badge { position:absolute; inset:0; display:grid; place-items:center; }
+  .badge :global(svg) { box-sizing:content-box; background:var(--bg); border-radius:50%; padding:18px; box-shadow:0 6px 24px rgb(0 0 0 / .08); }
+</style>

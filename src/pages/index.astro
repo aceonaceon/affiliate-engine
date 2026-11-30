@@ -1,12 +1,69 @@
 ---
 import Base from '../layouts/Base.astro';
-import { getCollection } from 'astro:content';
-import site from '../../data/site.json';
-const posts = (await getCollection('posts', (p) => !p.data.draft))
-  .sort((a, b) => +b.data.publishedAt - +a.data.publishedAt);
+import PostCard from '../components/PostCard.astro';
+import Icon from '../components/Icon.astro';
+import { getPosts, activeCategories, categoryOf, site } from '../lib/site';
+const posts = await getPosts();
+const categories = await activeCategories();
+const counts = Object.fromEntries(categories.map((c) => [c.slug, posts.filter((p) => categoryOf(p).slug === c.slug).length]));
+const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: site.url, inLanguage: site.lang, description: site.description };
 ---
-<Base>
-  <h1>{site.name}</h1>
-  <p>{site.description}</p>
-  <ul>{posts.map((p) => <li><a href={`/${p.id}/`}>{p.data.title}</a></li>)}</ul>
+<Base ld={ld}>
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">{site.tagline}</p>
+      <h1>不能鑽牆、空間小、退租要還原。<br />租屋族的清潔與收納，從這裡查。</h1>
+      <p class="lede">每篇指南先回答你的問題，再用比較表告訴你怎麼選、哪些情況不適用。我們依規格與公開評價整理，有實測才寫實測。</p>
+      <ul class="promises">
+        <li><Icon name="scale" size={20} />依材質、尺寸分開比較</li>
+        <li><Icon name="shield" size={20} />缺點與不適用情況照寫</li>
+        <li><Icon name="refresh" size={20} />定期查價、下架就換</li>
+      </ul>
+    </div>
+  </section>
+  <section class="wrap">
+    <h2>依問題找</h2>
+    <div class="cats">
+      {categories.map((c) => (
+        <a class="cat" href={`/category/${c.slug}/`} style={`--c:${c.color}`}>
+          <span class="ic"><Icon name={c.icon} size={26} /></span>
+          <strong>{c.name}</strong>
+          <span class="blurb">{c.blurb}</span>
+          <span class="n">{counts[c.slug]} 篇指南</span>
+        </a>
+      ))}
+    </div>
+  </section>
+  <section class="wrap">
+    <h2>最新指南</h2>
+    <div class="grid">{posts.slice(0, 9).map((p) => <PostCard post={p} />)}</div>
+  </section>
+  <section class="wrap">
+    <div class="trust">
+      <div>
+        <h2>為什麼可以相信這裡的推薦？</h2>
+        <p>本站靠聯盟行銷分潤維持，但分潤高低不決定排名。我們先看規格、適用情境和真實評價，再看價格；買了會後悔的情況會直接寫出來。</p>
+      </div>
+      <a class="btn" href="/how-we-choose/">看我們的選品方法</a>
+    </div>
+  </section>
 </Base>
+<style>
+  .hero { background:linear-gradient(180deg, var(--accent-soft), transparent); padding:48px 0 32px; }
+  .eyebrow { color:var(--accent); font-weight:700; margin:0; letter-spacing:.06em; }
+  .hero h1 { max-width:22em; }
+  .lede { color:var(--muted); max-width:38em; }
+  .promises { display:flex; flex-wrap:wrap; gap:8px 24px; list-style:none; padding:0; margin:20px 0 0; font-size:15px; }
+  .promises li { display:flex; align-items:center; gap:8px; } .promises :global(svg) { color:var(--accent); }
+  section h2 { font-size:22px; margin:40px 0 16px; }
+  .cats { display:grid; gap:16px; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); }
+  .cat { display:flex; flex-direction:column; gap:6px; padding:20px; border:1px solid var(--line); border-radius:14px; color:var(--fg); text-decoration:none; transition:border-color .15s; }
+  .cat:hover { border-color:var(--c); }
+  .ic { width:44px; height:44px; display:grid; place-items:center; border-radius:12px; color:var(--c); background:color-mix(in srgb, var(--c) 12%, transparent); }
+  .blurb { color:var(--muted); font-size:14px; line-height:1.65; }
+  .n { font-size:13px; color:var(--c); font-weight:700; margin-top:auto; }
+  .grid { display:grid; gap:28px; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); }
+  .trust { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; margin-top:48px; padding:24px 28px; border-radius:16px; background:var(--card); }
+  .trust h2 { margin:0 0 6px; } .trust p { margin:0; color:var(--muted); max-width:40em; }
+  .btn { background:var(--accent); color:#fff; text-decoration:none; padding:10px 18px; border-radius:999px; font-weight:700; white-space:nowrap; }
+</style>

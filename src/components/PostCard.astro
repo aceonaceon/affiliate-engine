@@ -1,0 +1,23 @@
+---
+import Cover from './Cover.astro';
+import { categoryOf, ymd, type Post } from '../lib/site';
+const { post } = Astro.props as { post: Post };
+const cat = categoryOf(post);
+---
+<a class="post-card" href={`/${post.id}/`}>
+  <Cover category={cat} seed={post.id} />
+  <div class="body">
+    <span class="kicker" style={`color:${cat.color}`}>{cat.name}</span>
+    <h3>{post.data.title}</h3>
+    <p>{post.data.description}</p>
+    <time datetime={ymd(post.data.updatedAt ?? post.data.publishedAt)}>更新於 {ymd(post.data.updatedAt ?? post.data.publishedAt)}</time>
+  </div>
+</a>
+<style>
+  .post-card { display:flex; flex-direction:column; gap:12px; color:var(--fg); text-decoration:none; }
+  .post-card:hover h3 { color:var(--accent); }
+  .kicker { font-size:13px; font-weight:700; letter-spacing:.04em; }
+  h3 { font-size:19px; line-height:1.45; margin:4px 0 6px; }
+  p { color:var(--muted); font-size:15px; line-height:1.65; margin:0 0 6px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  time { color:var(--muted); font-size:13px; }
+</style>
